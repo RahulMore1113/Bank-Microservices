@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="f14f7e55-1a94-4974-9185-07bb8b09d5ca" name="Changes" comment="" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0000000002375746" />
+      <entry key="S30" value="1.0006193460477224" />
+      <entry key="S60" value="1.024886739864755" />
+      <entry key="M2" value="1.1581342749732453" />
+      <entry key="M5" value="1.54630883448889" />
+      <entry key="M10" value="2.1860189646504917" />
+      <entry key="M15" value="2.902793594131637" />
+      <entry key="M30" value="5.441540794217496" />
+      <entry key="H1" value="13.319280728203768" />
+      <entry key="H2" value="38.144542514476406" />
+      <entry key="H4" value="85.18124839893822" />
+      <entry key="D1" value="191.99886558070872" />
+      <entry key="W1" value="223.2499447393694" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="1.5729032672182048E-147" />
+      <entry key="S2" value="1.991477956652576E-37" />
+      <entry key="S5" value="2.0877101441736762E-15" />
+      <entry key="S10" value="4.5691466863886916E-8" />
+      <entry key="S30" value="0.0035750213307143247" />
+      <entry key="S60" value="0.0598386510499153" />
+      <entry key="M2" value="0.25139225481588673" />
+      <entry key="M5" value="0.706420033015933" />
+      <entry key="M10" value="1.1774955680785035" />
+      <entry key="M15" value="1.5799574787486304" />
+      <entry key="M30" value="3.3476593105348047" />
+      <entry key="H1" value="12.961466449912024" />
+      <entry key="H2" value="48.83631483047866" />
+      <entry key="H4" value="116.13089058743299" />
+      <entry key="D1" value="263.85132229902945" />
+      <entry key="W1" value="306.23258004719213" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="2.5100435221095375E-4" />
+      <entry key="MS500" value="0.19051810379247114" />
+      <entry key="S2" value="0.6606692028291326" />
+      <entry key="S5" value="0.8472149778701561" />
+      <entry key="S10" value="0.9204428549923382" />
+      <entry key="S30" value="0.9767260168453278" />
+      <entry key="S60" value="1.0689906054237397" />
+      <entry key="M2" value="1.3980421295735888" />
+      <entry key="M5" value="2.24490754466571" />
+      <entry key="M10" value="3.358081167924236" />
+      <entry key="M15" value="4.478141623335426" />
+      <entry key="M30" value="8.784292852289735" />
+      <entry key="H1" value="26.271602772753322" />
+      <entry key="H2" value="86.96458301825739" />
+      <entry key="H4" value="201.29321839352676" />
+      <entry key="D1" value="455.843099647852" />
+      <entry key="W1" value="529.4813507817671" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 0
+}</component>
+  <component name="ProjectId" id="3NYG9FT9r260d6YndBX2uUxkptp" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "Spring Boot.AccountsApplication.executor": "Debug",
+    "Spring Boot.CardsApplication.executor": "Debug",
+    "Spring Boot.LoansApplication.executor": "Debug",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "run.configurations.included.in.services": "true",
+    "settings.editor.selected.configurable": "settings.sync"
+  }
+}]]></component>
+  <component name="RunManager" selected="Spring Boot.LoansApplication">
+    <configuration name="AccountsApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="accounts" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.rahul.accounts.AccountsApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="CardsApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="cards" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.rahul.cards.CardsApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="LoansApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="loans" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.rahul.loans.LoansApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-20b81b3600b3-intellij.indexing.shared.core-IU-263.8311.190" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="f14f7e55-1a94-4974-9185-07bb8b09d5ca" name="Changes" comment="" />
+      <created>1797416438525</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1797416438525</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
