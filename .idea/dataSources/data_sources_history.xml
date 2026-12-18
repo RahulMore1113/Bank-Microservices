@@ -379,7 +379,7 @@
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
   </DataSourceFromHistory>
-  <DataSourceFromHistory isRemovedFromProject="false">
+  <DataSourceFromHistory isRemovedFromProject="true">
     <data-source source="LOCAL" name="jdbc:h2:mem:testdb [DEBUG]" group="​AccountsApplication" uuid="05256e30-407e-43cb-9475-98b74fa55763">
       <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="H2" />
       <driver-ref>h2.unified</driver-ref>
