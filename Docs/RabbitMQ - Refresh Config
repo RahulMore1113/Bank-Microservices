@@ -1,0 +1,49 @@
+---------------------------------------------------------------------
+                      1.      GatewayServer
+---------------------------------------------------------------------
+1. Properties saved to GitHub
+2. After Every change in properties no need to refresh every microservices manually by actuator endpoit
+3. To avoid that we need to use Spring Cloud Bus (RabbitMQ)
+4. So from RabbitMQ we download RabbitMQ via docker
+5. RabbitMQ Docker Cmd -
+        docker run -d -it --rm --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
+6. In all Microservices need to add below dependency
+                <!-- Spring Cloud Bus with RabbitMQ -->
+                <dependency>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-starter-bus-amqp</artifactId>
+                </dependency>
+7. In Postman run below via POST request, it will automatically refresh all the microservices
+        http://localhost:8080/actuator/busrefresh
+
+---------------------------------------------------------------------
+                     2.       GatewayServer
+---------------------------------------------------------------------
+1. Properties saved to GitHub
+2. After Every change in properties no need to refresh every microservices manually by actuator endpoit
+3. To avoid that we need to use Spring Cloud Bus (RabbitMQ)
+4. So from RabbitMQ we download RabbitMQ via docker
+5. RabbitMQ Docker Cmd -
+        docker run -d -it --rm --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
+6. In all Microservices need to add below dependency
+                <!-- Spring Cloud Bus with RabbitMQ -->
+                <dependency>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-starter-bus-amqp</artifactId>
+                </dependency>
+                <!-- GitHub Webhook Monitoring -->
+                <dependency>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-config-monitor</artifactId>
+                </dependency>
+7. Webhooks Setup (Github - Hookdeck)
+    a. GitHub
+        Bank-Microservices-Config Repo -> Setting -> Webhooks -> Add Webhooks -> Payload URL (Hookdeck source url) -> Content Type (application/json) -> save
+    b. Hookdeck.com
+        Hookdeck.com > Product > Inspect.hookdeck.com > source url (use in GitHub Payload URL)
+    c. Docker (Source URL from Hookdeck.com gives this below details)
+        1. Replace localhost port "8071"
+        2. Replace localhost path "/monitor"
+        3. Replace cli-key "cqs5wnxu8sssqskhmy0bbjxqg5jwfynxllipa885ixjswp96rf"
+        https://inspect.hookdeck.com/e/vsjflwgi5ofwto
+        docker run --rm -it hookdeck/hookdeck-cli listen "http://host.docker.internal:8071" source --path "/monitor" --cli-key 307toy2mihkxiab3gpodzm4uo3c64xhzyulp92dm7ncstyys8c

@@ -1,0 +1,4 @@
+Docker automatically choose .env file only not other files
+If like to run or take different .env file then run below cmd
+
+docker compose --env-file prod.env up -d

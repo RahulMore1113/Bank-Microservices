@@ -1,21 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="AirWorkflowSchedules"><![CDATA[{}]]></component>
+  <component name="AgentSessionsTreeProjectOrder">{}</component>
+  <component name="AirWorkflowSchedules">{}</component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f14f7e55-1a94-4974-9185-07bb8b09d5ca" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Docker-Compose/Docker Commands" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Docker-Compose/docker-compose.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources.xml" beforeDir="false" />
+    <list default="true" id="f14f7e55-1a94-4974-9185-07bb8b09d5ca" name="Changes" comment="Making microservices Docker compatible">
+      <change afterPath="$PROJECT_DIR$/Docker-Compose/.env" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Docker-Compose/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Docker-Compose/cmd" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Docker-Compose/common-config.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Docker-Compose/prod.env" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Docker-Compose/qa.env" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Docs/RabbitMQ - Refresh Config" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/accounts/src/main/java/com/rahul/accounts/controller/BasicInfoController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/accounts/src/main/java/com/rahul/accounts/dto/AccountsContactInfoDto.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/build-scripts/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/build-scripts/build-images.cmd" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/build-scripts/build-images.sh" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cards/src/main/java/com/rahul/cards/controller/BasicInfoController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/cards/src/main/java/com/rahul/cards/dto/CardsContactInfoDto.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/accounts-prod.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/accounts-qa.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/accounts.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/cards-prod.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/cards-qa.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/cards.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/eurekaserver.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/gatewayserver.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/loans-prod.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/loans-qa.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/configserver/src/main/resources/config/loans.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/loans/src/main/java/com/rahul/loans/controller/BasicInfoController.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/loans/src/main/java/com/rahul/loans/dto/LoansContactInfoDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/dataSources/data_sources_history.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/data_sources_history.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/db-forest-config.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Docker-Compose/Docker Commands" beforeDir="false" afterPath="$PROJECT_DIR$/Docs/Docker Commands" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Docker-Compose/docker-compose.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/Docker-Compose/docker-compose.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/accounts/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/accounts/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounts/src/main/java/com/rahul/accounts/AccountsApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/accounts/src/main/java/com/rahul/accounts/AccountsApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounts/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/accounts/src/main/resources/application.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cards/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/cards/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cards/src/main/java/com/rahul/cards/CardsApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/cards/src/main/java/com/rahul/cards/CardsApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cards/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/cards/src/main/resources/application.yaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/loans/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/loans/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/loans/src/main/java/com/rahul/loans/LoansApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/loans/src/main/java/com/rahul/loans/LoansApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/loans/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/loans/src/main/resources/application.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -26,9 +60,11 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Interface" />
-        <option value="Class" />
         <option value="Docker Compose" />
         <option value="Dockerfile" />
+        <option value="Record" />
+        <option value="Class" />
+        <option value="README" />
       </list>
     </option>
   </component>
@@ -36,10 +72,7 @@
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
-  &quot;lastFilter&quot;: {
-    &quot;state&quot;: &quot;OPEN&quot;,
-    &quot;assignee&quot;: &quot;RahulMore1113&quot;
-  }
+  &quot;lastFilter&quot;: {}
 }</component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
@@ -56,61 +89,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000000000435059" />
-      <entry key="MS500" value="1.0084666091159749" />
-      <entry key="S2" value="1.3033383900621731" />
-      <entry key="S5" value="1.6205416712256304" />
-      <entry key="S10" value="1.7877446738795704" />
-      <entry key="S30" value="1.9235818203793897" />
-      <entry key="S60" value="1.9834411758788013" />
-      <entry key="M2" value="2.689688884952254" />
-      <entry key="M5" value="8.118931695162395" />
-      <entry key="M10" value="15.25837697750588" />
-      <entry key="M15" value="19.990709702174975" />
-      <entry key="M30" value="29.021637412067857" />
-      <entry key="H1" value="40.944101258150646" />
-      <entry key="H2" value="65.8918157312999" />
-      <entry key="H4" value="113.29648087504013" />
-      <entry key="D1" value="230.27761472090467" />
-      <entry key="W1" value="266.3006318342114" />
+      <entry key="MS100" value="1.0000879514376568" />
+      <entry key="MS500" value="1.2144595662607913" />
+      <entry key="S2" value="2.759713634673036" />
+      <entry key="S5" value="5.258167369445957" />
+      <entry key="S10" value="8.511057794265232" />
+      <entry key="S30" value="18.380479363844472" />
+      <entry key="S60" value="26.818906306498913" />
+      <entry key="M2" value="34.1944918394596" />
+      <entry key="M5" value="41.341766879900405" />
+      <entry key="M10" value="48.11471925756978" />
+      <entry key="M15" value="54.270212858380674" />
+      <entry key="M30" value="71.4325431177917" />
+      <entry key="H1" value="107.33253119377073" />
+      <entry key="H2" value="170.82661452537212" />
+      <entry key="H4" value="246.4473754223949" />
+      <entry key="D1" value="541.9671060893531" />
+      <entry key="W1" value="770.4586053201427" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="7.065783369552358E-16" />
-      <entry key="MS500" value="9.328934925609733E-4" />
-      <entry key="S2" value="0.17476643041596304" />
-      <entry key="S5" value="0.49771783846798584" />
-      <entry key="S10" value="0.7054912036786752" />
-      <entry key="S30" value="0.8902291198723848" />
-      <entry key="S60" value="0.9511927586807007" />
-      <entry key="M2" value="1.2592405741475556" />
-      <entry key="M5" value="3.8536086077704996" />
-      <entry key="M10" value="7.334885011790782" />
-      <entry key="M15" value="9.392559870719511" />
-      <entry key="M30" value="12.878657085788898" />
-      <entry key="H1" value="20.464452360894168" />
-      <entry key="H2" value="49.921268567984875" />
-      <entry key="H4" value="113.85061347027984" />
-      <entry key="D1" value="272.5875714933627" />
-      <entry key="W1" value="321.0165163660287" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="2.3299118349778354E-232" />
+      <entry key="S5" value="3.972680853479365E-93" />
+      <entry key="S10" value="1.1244565651179016E-46" />
+      <entry key="S30" value="1.2783000857759818E-15" />
+      <entry key="S60" value="8.362685017945519E-8" />
+      <entry key="M2" value="7.277902982944214E-4" />
+      <entry key="M5" value="0.17848547122306485" />
+      <entry key="M10" value="1.3428418893718084" />
+      <entry key="M15" value="3.1926463487857926" />
+      <entry key="M30" value="9.743867357252842" />
+      <entry key="H1" value="19.798080371229794" />
+      <entry key="H2" value="31.420775036482066" />
+      <entry key="H4" value="44.394521744079576" />
+      <entry key="D1" value="219.52597405565564" />
+      <entry key="W1" value="413.33969215246583" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.8827029963304117" />
-      <entry key="MS500" value="0.9840025152686225" />
-      <entry key="S2" value="1.430706171212945" />
-      <entry key="S5" value="2.065749370091542" />
-      <entry key="S10" value="2.4557265129645276" />
-      <entry key="S30" value="2.7979048788515364" />
-      <entry key="S60" value="2.926026760867846" />
-      <entry key="M2" value="3.9413193616941977" />
-      <entry key="M5" value="11.957070947207908" />
-      <entry key="M10" value="22.57669619303356" />
-      <entry key="M15" value="29.36834487567201" />
-      <entry key="M30" value="41.88878761646302" />
-      <entry key="H1" value="61.39758253831319" />
-      <entry key="H2" value="115.79788176544567" />
-      <entry key="H4" value="227.12918930558794" />
-      <entry key="D1" value="502.85796268123477" />
-      <entry key="W1" value="587.3159315539184" />
+      <entry key="MS100" value="0.9331173573475855" />
+      <entry key="MS500" value="1.1988265094504444" />
+      <entry key="S2" value="2.7519422814007863" />
+      <entry key="S5" value="5.252305878390217" />
+      <entry key="S10" value="8.506177532626573" />
+      <entry key="S30" value="18.376589479536978" />
+      <entry key="S60" value="26.815868972745406" />
+      <entry key="M2" value="34.19317838415027" />
+      <entry key="M5" value="41.518604671144956" />
+      <entry key="M10" value="49.454208429406044" />
+      <entry key="M15" value="57.457592653565605" />
+      <entry key="M30" value="81.1681810432224" />
+      <entry key="H1" value="127.12203013124285" />
+      <entry key="H2" value="202.24017414422042" />
+      <entry key="H4" value="290.83636827725525" />
+      <entry key="D1" value="761.4871932930574" />
+      <entry key="W1" value="1183.7966785484414" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -122,39 +155,64 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
-    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
-    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
-    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;Spring Boot.AccountsApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.CardsApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.LoansApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;run.configurations.included.in.services&quot;: &quot;true&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;settings.sync&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "Spring Boot.AccountsApplication.executor": "Debug",
+    "Spring Boot.CardsApplication.executor": "Debug",
+    "Spring Boot.ConfigserverApplication.executor": "Debug",
+    "Spring Boot.LoansApplication.executor": "Debug",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/Java Projects/Intellij/Bank Microservices/Docker-Compose",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "run.configurations.included.in.services": "true",
+    "settings.editor.selected.configurable": "settings.sync"
+  },
+  "keyToStringList": {
+    "com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File": [
+      "DotEnv"
+    ]
   }
-}</component>
+}]]></component>
+  <component name="ReactorSettings">
+    <option name="notificationShown" value="true" />
+  </component>
   <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\Java Projects\Intellij\Bank Microservices\Docker-Compose" />
+      <recent name="D:\Java Projects\Intellij\Bank Microservices\configserver\src\main\resources\config" />
+      <recent name="D:\Java Projects\Intellij\Bank Microservices\loans\src\main\resources" />
+      <recent name="D:\Java Projects\Intellij\Bank Microservices\cards\src\main\resources" />
+      <recent name="D:\Java Projects\Intellij\Bank Microservices\accounts\src\main\resources" />
+    </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="D:\Java Projects\Intellij\Bank Microservices\Docker-Compose" />
+      <recent name="D:\Java Projects\Intellij\Bank Microservices\build-scripts" />
+      <recent name="D:\Java Projects\Intellij\Bank Microservices\Docs" />
+    </key>
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="com.rahul.loans.controller" />
+      <recent name="com.rahul.loans.dto" />
+      <recent name="com.rahul.cards.dto" />
+      <recent name="com.rahul.cards.controller" />
     </key>
   </component>
-  <component name="RunManager" selected="Spring Boot.LoansApplication">
+  <component name="RunManager" selected="Spring Boot.ConfigserverApplication">
     <configuration name="AccountsApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
       <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
       <module name="accounts" />
@@ -167,6 +225,14 @@
       <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
       <module name="cards" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="com.rahul.cards.CardsApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="ConfigserverApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+      <module name="configserver" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.rahul.configserver.ConfigserverApplication" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -200,5 +266,9 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Making microservices Docker compatible" />
+    <option name="LAST_COMMIT_MESSAGE" value="Making microservices Docker compatible" />
   </component>
 </project>
