@@ -1,15 +1,16 @@
 # docker-compose
 
 Single Compose setup for the eazybank microservices (`configserver`, `accounts`, `loans`,
-`cards`) and their RabbitMQ broker, parameterized so the same `docker-compose.yml` runs local,
-qa, and prod by swapping the `--env-file` passed to `docker compose`.
+`cards`) and one MySQL database per service (`accountsdb`, `loansdb`, `cardsdb`), parameterized
+so the same `docker-compose.yml` runs local, qa, and prod by swapping the `--env-file` passed to
+`docker compose`.
 
 ## Layout
 
 | File                 | Purpose                                                              |
 |----------------------|-----------------------------------------------------------------------|
-| `docker-compose.yml` | Service definitions for `rabbit`, `configserver`, `accounts`, `loans`, `cards`. |
-| `common-config.yml`  | Shared `extends` targets: network, restart policy, resource limits, RabbitMQ/Config Server wiring. |
+| `docker-compose.yml` | Service definitions for `accountsdb`, `loansdb`, `cardsdb`, `configserver`, `accounts`, `loans`, `cards`. |
+| `common-config.yml`  | Shared `extends` targets: network, restart policy, resource limits, MySQL/Config Server wiring. |
 | `.env`               | Default variable values, loaded automatically for local/dev. Safe to commit. |
 | `qa.env`             | Variable values for qa. fill in real credentials before use. |
 | `prod.env`           | Variable values for prod. fill in real credentials before use. |
@@ -23,8 +24,39 @@ services:
       - eazybank
 ```
 A base fragment that just attaches a service to the `eazybank` network. It exists only to be
-`extends`-ed by the fragment below — Compose's `extends` can only pull in one service at a time,
+`extends`-ed by the fragments below — Compose's `extends` can only pull in one service at a time,
 so this is the bottom of the chain.
+
+```yaml
+  microservice-db-config:
+    extends:
+      service: network-deploy-service
+    image: mysql
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 350m
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      timeout: 10s
+      retries: 10
+      interval: 10s
+      start_period: 10s
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+```
+The config every MySQL container (`accountsdb`, `loansdb`, `cardsdb`) extends:
+- `extends: network-deploy-service` — pulls in the `eazybank` network attachment above.
+- `image: mysql` — same base image for all three databases; each service below only adds its own
+  `container_name`, port mapping, volume, and `MYSQL_DATABASE`.
+- `restart: unless-stopped` — a crashed/OOM'd container restarts on its own.
+- `deploy.resources.limits.memory: 350m` — caps each database's memory at 350 MB.
+- `healthcheck` — polls `mysqladmin ping` every 10s (10s start-period grace, 10 retries) so
+  dependents know when MySQL is actually accepting connections, not just when the container has
+  started.
+- `MYSQL_ROOT_PASSWORD` — read from `${DB_PASSWORD}`, defaulting to `root` if unset. The same
+  variable is reused as the Spring datasource password below, so app and database always agree.
 
 ```yaml
   microservice-base-config:
@@ -35,41 +67,35 @@ so this is the bottom of the chain.
       resources:
         limits:
           memory: 700m
-    environment:
-      SPRING_RABBITMQ_HOST: "rabbit"
-      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:?set RABBITMQ_DEFAULT_USER in the env file}
-      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:?set RABBITMQ_DEFAULT_PASS in the env file}
 ```
-The config every Spring Boot service (and `rabbit` itself) extends:
-- `extends: network-deploy-service` — pulls in the `eazybank` network attachment above.
-- `restart: unless-stopped` — a crashed container (OOM against the memory limit, a RabbitMQ
-  blip) restarts on its own instead of staying down until someone notices.
+The config every Spring Boot service extends:
+- `extends: network-deploy-service` — pulls in the `eazybank` network attachment.
+- `restart: unless-stopped` — restarts automatically on crash (e.g. hitting the memory limit).
 - `deploy.resources.limits.memory: 700m` — caps each service's memory at 700 MB. Compose applies
   this even outside Swarm mode (unlike other `deploy` subkeys such as `replicas`).
-- `SPRING_RABBITMQ_HOST` — hostname the JVM connects to; `rabbit` resolves via Docker's internal
-  DNS to the `rabbit` service/container.
-- `SPRING_RABBITMQ_USERNAME` / `PASSWORD` — read from `${RABBITMQ_DEFAULT_USER}` /
-  `${RABBITMQ_DEFAULT_PASS}`, the same variables used to create the RabbitMQ user in the
-  `rabbit` service. The `:?message` syntax makes `docker compose` **fail immediately** with that
-  message if the variable isn't set in the active env file, instead of silently starting with
-  an empty credential.
 
 ```yaml
   microservice-configserver-config:
     extends:
       service: microservice-base-config
     environment:
-      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-default}
       SPRING_CONFIG_IMPORT: configserver:http://configserver:8071/
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-default}
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root}
 ```
-Extra layer for services that also need Config Server (`accounts`, `loans`, `cards` — not
-`configserver` itself, which has nothing to pull config *from*):
+Extra layer for services that also need Config Server and a database (`accounts`, `loans`,
+`cards` — not `configserver` itself, which has neither):
 - `extends: microservice-base-config` — pulls in everything above (network, restart, memory
-  limit, RabbitMQ credentials).
+  limit).
+- `SPRING_CONFIG_IMPORT` — tells Spring Cloud Config where to pull configuration from at startup;
+  always points at the `configserver` service on its internal port `8071`.
 - `SPRING_PROFILES_ACTIVE` — which Spring profile the service boots with (`default`, `qa`,
   `prod`), read from `${SPRING_PROFILE}`; falls back to `default` if unset.
-- `SPRING_CONFIG_IMPORT` — tells Spring Cloud Config where to pull configuration from at
-  startup; always points at the `configserver` service on its internal port `8071`.
+- `SPRING_DATASOURCE_USERNAME` — hardcoded to `root` rather than parameterized; every service
+  connects to its database as `root`.
+- `SPRING_DATASOURCE_PASSWORD` — read from `${DB_PASSWORD}`, the same variable used to set
+  `MYSQL_ROOT_PASSWORD` above, so app and database always agree.
 
 ## `docker-compose.yml` explained
 
@@ -81,66 +107,39 @@ names (and thus `docker compose` commands) consistent no matter what the folder 
 where it's checked out.
 
 ```yaml
-  rabbit:
-    image: rabbitmq:4-management
+  accountsdb:
+    container_name: accountsdb
     ports:
-      - "5672:5672"
-      - "15672:15672"
-```
-RabbitMQ with the management plugin. `5672` is the AMQP port the Spring services connect to;
-`15672` is the web management UI. Both are published to the host in every environment — see
-[Notes](#notes) below.
-
-```yaml
+      - "3306:3306"
+    volumes:
+      - /Users/rahulmore1113/Desktop/accounts-data:/var/lib/mysql
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?set RABBITMQ_DEFAULT_USER in the env file}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?set RABBITMQ_DEFAULT_PASS in the env file}
-```
-Creates the RabbitMQ user/password from the same env-file variables the Spring services use to
-connect — one pair of credentials, sourced once, shared everywhere via `common-config.yml`.
-
-```yaml
-    deploy:
-      resources:
-        limits:
-          memory: 512m
-    healthcheck:
-      test: rabbitmq-diagnostics check_port_connectivity
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 5s
-```
-Memory capped at 512 MB. Healthcheck polls RabbitMQ's own diagnostics every 10s (5s grace period
-on startup, 10 retries before it's marked unhealthy) so dependents know when the broker is
-actually ready to accept connections, not just when the container has started.
-
-```yaml
+      MYSQL_DATABASE: accountsdb
     extends:
       file: common-config.yml
-      service: microservice-base-config
+      service: microservice-db-config
 ```
-Pulls in the network, `restart: unless-stopped`, and (redundantly, but harmlessly) the RabbitMQ
-credential env vars from `common-config.yml`.
+One MySQL container per service — `accountsdb` (host port `3306`), `loansdb` (host port `3307`),
+`cardsdb` (host port `3308`) — each mapping container port `3306` to a different host port so all
+three can run side by side. Each mounts a host directory under `/Users/rahulmore1113/Desktop` to
+`/var/lib/mysql` so data survives `docker compose down`, and sets its own `MYSQL_DATABASE` to
+create that schema on first boot. All three extend `microservice-db-config` from
+`common-config.yml` for the network, image, restart policy, memory limit, and root password. See
+[Notes](#notes) for two rough edges in this block.
 
 ```yaml
   configserver:
-    image: "rahulmore1113/configserver:${IMAGE_TAG:-s6}"
+    image: "rahulmore1113/configserver:${IMAGE_TAG:-s7}"
     container_name: configserver-ms
     ports:
       - "8071:8071"
-    depends_on:
-      rabbit:
-        condition: service_healthy
 ```
-- `${IMAGE_TAG:-s6}` — image tag comes from the env file, defaulting to `s6` if unset. This is
-  what lets qa/prod pin a specific, validated build instead of always tracking whatever tag
-  moves in local dev.
-- `container_name` — fixed name per service (`configserver-ms`, etc.) rather than
-  Compose's default `<project>-<service>-<n>`. Convenient for a single-host setup, but it means
-  you can't run two copies of this stack (or `--scale`) on the same Docker host at once.
-- `depends_on: rabbit: condition: service_healthy` — Compose won't start `configserver` until
-  `rabbit`'s healthcheck reports healthy, not just "container started."
+- `${IMAGE_TAG:-s7}` — image tag comes from the env file, defaulting to `s7` if unset. This is
+  what lets qa/prod pin a specific, validated build instead of always tracking whatever tag moves
+  in local dev.
+- `container_name` — fixed name per service (`configserver-ms`, etc.) rather than Compose's
+  default `<project>-<service>-<n>`. Convenient for a single-host setup, but it means you can't
+  run two copies of this stack (or `--scale`) on the same Docker host at once.
 
 ```yaml
     healthcheck:
@@ -148,11 +147,11 @@ credential env vars from `common-config.yml`.
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 10s
+      start_period: 5s
 ```
 Opens a raw TCP connection to the container's own port `8071` (via `/dev/tcp`, since the base
 image has no `curl`/`wget`), sends a bare HTTP GET for Spring Boot Actuator's readiness probe,
-and checks the response contains `"status":"UP"`. 10s start-period grace, checked every 10s, 10
+and checks the response contains `"status":"UP"`. 5s start-period grace, checked every 10s, 10
 retries before unhealthy.
 
 ```yaml
@@ -160,48 +159,57 @@ retries before unhealthy.
       file: common-config.yml
       service: microservice-base-config
 ```
-Network, restart policy, memory limit, RabbitMQ credentials — but **not**
-`microservice-configserver-config`, since `configserver` doesn't consume config from itself.
+Network, restart policy, memory limit — but **not** `microservice-configserver-config`, since
+`configserver` doesn't consume config or a database of its own.
 
 ```yaml
   accounts:
-    image: "rahulmore1113/accounts:${IMAGE_TAG:-s6}"
+    image: "rahulmore1113/accounts:${IMAGE_TAG:-s7}"
     container_name: accounts-ms
     ports:
       - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://accountsdb:3306/accountsdb"
     depends_on:
       configserver:
+        condition: service_healthy
+      accountsdb:
         condition: service_healthy
     extends:
       file: common-config.yml
       service: microservice-configserver-config
 ```
-Same shape repeats for `accounts` (port `8080`), `loans` (port `8090`), and `cards` (port
-`9000`): versioned image, fixed container name, host port mapping, wait for `configserver` to be
-healthy before starting, and extend `microservice-configserver-config` for network / restart /
-memory / RabbitMQ creds / Spring profile / config-import. None of these three currently declare
-their own `healthcheck`, even though they expose the same Actuator endpoint `configserver` does
-— see [Notes](#notes).
+Same shape repeats for `accounts` (port `8080`, backed by `accountsdb`), `loans` (port `8090`,
+backed by `loansdb`), and `cards` (port `9000`, backed by `cardsdb`): versioned image, fixed
+container name, host port mapping, a `SPRING_DATASOURCE_URL` pointing at its own database
+container over the internal network, `depends_on` both `configserver` and its database with
+`condition: service_healthy` (Compose won't start the service until both report healthy, not just
+"container started"), and `extends: microservice-configserver-config` for network / restart /
+memory / Spring profile / config-import / datasource credentials. None of these three declares
+its own `healthcheck`, even though they expose the same Actuator endpoint `configserver` does —
+see [Notes](#notes).
 
 ```yaml
 networks:
   eazybank:
-    driver: "bridge"
+    driver: bridge
 ```
 The single bridge network every service joins via `network-deploy-service`, giving them
-DNS-based service discovery (`rabbit`, `configserver`, etc.) isolated from other Compose
+DNS-based service discovery (`accountsdb`, `configserver`, etc.) isolated from other Compose
 projects on the same host.
 
 ## Environment files
 
-Each env file supplies the same four variables; only the values differ.
+Each env file supplies the same three variables; only the values differ.
 
-| Variable               | `.env` (local)     | `qa.env`         | `prod.env`         |
-|-------------------------|---------------------|-------------------|---------------------|
-| `IMAGE_TAG`             | `s6`                | pin a tested tag  | pin a tested tag    |
-| `SPRING_PROFILE`        | `default`           | `qa`              | `prod`              |
-| `RABBITMQ_DEFAULT_USER` | `guest`             | real qa user      | real prod user      |
-| `RABBITMQ_DEFAULT_PASS` | `guest`             | real qa password  | real prod password  |
+| Variable         | `.env` (local) | `qa.env`         | `prod.env`         |
+|-------------------|-----------------|-------------------|---------------------|
+| `IMAGE_TAG`       | `s7`            | pin a tested tag  | pin a tested tag    |
+| `SPRING_PROFILE`  | `default`       | `qa`              | `prod`              |
+| `DB_PASSWORD`     | `root`          | real qa password  | real prod password  |
+
+`DB_PASSWORD` sets both `MYSQL_ROOT_PASSWORD` on each database container and
+`SPRING_DATASOURCE_PASSWORD` on each Spring service, so app and database always agree.
 
 `.env` is loaded automatically by `docker compose` whenever you run it from this directory, so
 local/dev needs no extra flags. `qa.env` and `prod.env` must be passed explicitly with
@@ -234,8 +242,27 @@ back to the `name: Bank-Microservice` set in `docker-compose.yml`.
 docker compose --env-file qa.env -p Bank-Microservice-qa down
 ```
 
-**Check merged config** without starting anything (useful for verifying which values an env
-file actually resolves to):
+**Check merged config** without starting anything (useful for verifying which values an env file
+actually resolves to):
 ```bash
 docker compose --env-file prod.env config
 ```
+
+## Notes
+
+A few rough edges as of this setup, worth knowing before relying on it:
+
+- **Host ports are fixed, not environment-scoped.** `3306`/`3307`/`3308` (databases), `8071`
+  (configserver), `8080`/`8090`/`9000` (accounts/loans/cards) are the same across local, qa, and
+  prod. Running two of these environments on the same Docker host at once will collide on port
+  binding even though `-p` keeps the containers/networks separate.
+- **`accounts`, `loans`, and `cards` have no `healthcheck` of their own**, unlike `configserver`
+  and the three database containers. Nothing currently waits on their readiness the way
+  `depends_on: condition: service_healthy` does for the others.
+- **Database volumes bind-mount a hardcoded host path** (`/Users/rahulmore1113/Desktop/*-data`).
+  This only works on the machine (and user account) that path belongs to — it won't portably run
+  on another host or in CI without editing `docker-compose.yml`. A named volume would avoid that.
+- **`loansdb`'s `container_name` is `loanssdb`** (extra `s`), inconsistent with the service name
+  `loansdb` and its sibling containers' naming (`accountsdb`, `cardsdb`).
+- **`SPRING_DATASOURCE_USERNAME` is hardcoded to `root`** in `common-config.yml` rather than
+  read from an env-file variable like the password is — every environment connects as `root`.
