@@ -64,7 +64,7 @@ services:
       service: network-deploy-service
 
   configserver:
-    image: rahulmore1113/configserver:${IMAGE_TAG:-s7}
+    image: rahulmore1113/configserver:${IMAGE_TAG:-s8}
     container_name: configserver-ms
     ports:
       - 8071:8071
@@ -81,8 +81,26 @@ services:
       file: common-config.yaml
       service: microservice-base-config
 
+  eurekaserver:
+    image: rahulmore1113/eurekaserver:${IMAGE_TAG:-s8}
+    container_name: eurekaserver-ms
+    ports:
+      - 8070:8070
+    depends_on:
+      configserver:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8070 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    extends:
+      file: common-config.yaml
+      service: microservice-configserver-config
+
   accounts:
-    image: rahulmore1113/accounts:${IMAGE_TAG:-s7}
+    image: rahulmore1113/accounts:${IMAGE_TAG:-s8}
     container_name: accounts-ms
     ports:
       - 8080:8080
@@ -93,12 +111,14 @@ services:
         condition: service_healthy
       accountsdb:
         condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
     extends:
       file: common-config.yaml
-      service: microservice-configserver-config
+      service: microservice-eureka-config
 
   loans:
-    image: rahulmore1113/loans:${IMAGE_TAG:-s7}
+    image: rahulmore1113/loans:${IMAGE_TAG:-s8}
     container_name: loans-ms
     ports:
       - 8090:8090
@@ -109,12 +129,14 @@ services:
         condition: service_healthy
       loansdb:
         condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
     extends:
       file: common-config.yaml
-      service: microservice-configserver-config
+      service: microservice-eureka-config
 
   cards:
-    image: rahulmore1113/cards:${IMAGE_TAG:-s7}
+    image: rahulmore1113/cards:${IMAGE_TAG:-s8}
     container_name: cards-ms
     ports:
       - 9000:9000
@@ -125,9 +147,11 @@ services:
         condition: service_healthy
       cardsdb:
         condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
     extends:
       file: common-config.yaml
-      service: microservice-configserver-config
+      service: microservice-eureka-config
 
 networks:
   eazybank:

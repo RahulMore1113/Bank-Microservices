@@ -1,19 +1,18 @@
 # docker-compose
 
-Single Compose setup for the eazybank microservices (`configserver`, `accounts`, `loans`,
-`cards`) and one MySQL database per service (`accountsdb`, `loansdb`, `cardsdb`), parameterized
-so the same `docker-compose.yml` runs local, qa, and prod by swapping the `--env-file` passed to
-`docker compose`.
+Single Compose setup for the eazybank microservices (`configserver`, `eurekaserver`, `accounts`,
+`loans`, `cards`), parameterized so the same `docker-compose.yml` runs local, qa, and prod by
+swapping the `--env-file` passed to `docker compose`.
 
 ## Layout
 
 | File                 | Purpose                                                              |
 |----------------------|-----------------------------------------------------------------------|
-| `docker-compose.yml` | Service definitions for `accountsdb`, `loansdb`, `cardsdb`, `configserver`, `accounts`, `loans`, `cards`. |
-| `common-config.yml`  | Shared `extends` targets: network, restart policy, resource limits, MySQL/Config Server wiring. |
+| `docker-compose.yml` | Service definitions for `configserver`, `eurekaserver`, `accounts`, `loans`, `cards`. |
+| `common-config.yml`  | Shared `extends` targets: network, restart policy, resource limits, Config Server/Eureka wiring. |
 | `.env`               | Default variable values, loaded automatically for local/dev. Safe to commit. |
-| `qa.env`             | Variable values for qa. fill in real credentials before use. |
-| `prod.env`           | Variable values for prod. fill in real credentials before use. |
+| `qa.env`             | Template for qa values — copy and fill in real values, gitignored once real values are added. |
+| `prod.env`           | Template for prod values — copy and fill in real values, gitignored once real values are added. |
 
 ## `common-config.yml` explained
 
@@ -84,18 +83,29 @@ The config every Spring Boot service extends:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root}
 ```
-Extra layer for services that also need Config Server and a database (`accounts`, `loans`,
-`cards` — not `configserver` itself, which has neither):
+Extra layer for services that also need Config Server (`eurekaserver`, `accounts`, `loans`,
+`cards` — not `configserver` itself, which has nothing to pull config *from*):
 - `extends: microservice-base-config` — pulls in everything above (network, restart, memory
   limit).
-- `SPRING_CONFIG_IMPORT` — tells Spring Cloud Config where to pull configuration from at startup;
-  always points at the `configserver` service on its internal port `8071`.
+- `SPRING_CONFIG_IMPORT` — tells Spring Cloud Config where to pull configuration from at
+  startup; always points at the `configserver` service on its internal port `8071`.
 - `SPRING_PROFILES_ACTIVE` — which Spring profile the service boots with (`default`, `qa`,
   `prod`), read from `${SPRING_PROFILE}`; falls back to `default` if unset.
-- `SPRING_DATASOURCE_USERNAME` — hardcoded to `root` rather than parameterized; every service
-  connects to its database as `root`.
-- `SPRING_DATASOURCE_PASSWORD` — read from `${DB_PASSWORD}`, the same variable used to set
-  `MYSQL_ROOT_PASSWORD` above, so app and database always agree.
+
+```yaml
+  microservice-eureka-config:
+    extends:
+      service: microservice-configserver-config
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eurekaserver:8070/eureka/
+```
+Top layer for services that register with and discover peers through Eureka (`accounts`, `loans`,
+`cards` — not `eurekaserver` itself, which has nothing to register with):
+- `extends: microservice-configserver-config` — pulls in everything above (network, restart,
+  memory limit, Config Server import, active profile).
+- `EUREKA_CLIENT_SERVICEURL_DEFAULTZONE` — the Eureka registry URL each client polls to register
+  itself and discover other services; always points at the `eurekaserver` service on its internal
+  port `8070`.
 
 ## `docker-compose.yml` explained
 
@@ -129,17 +139,17 @@ create that schema on first boot. All three extend `microservice-db-config` from
 
 ```yaml
   configserver:
-    image: "rahulmore1113/configserver:${IMAGE_TAG:-s7}"
+    image: "rahulmore1113/configserver:${IMAGE_TAG:-s8}"
     container_name: configserver-ms
     ports:
       - "8071:8071"
 ```
-- `${IMAGE_TAG:-s7}` — image tag comes from the env file, defaulting to `s7` if unset. This is
-  what lets qa/prod pin a specific, validated build instead of always tracking whatever tag moves
-  in local dev.
-- `container_name` — fixed name per service (`configserver-ms`, etc.) rather than Compose's
-  default `<project>-<service>-<n>`. Convenient for a single-host setup, but it means you can't
-  run two copies of this stack (or `--scale`) on the same Docker host at once.
+- `${IMAGE_TAG:-s8}` — image tag comes from the env file, defaulting to `s8` if unset. This is
+  what lets qa/prod pin a specific, validated build instead of always tracking whatever tag
+  moves in local dev.
+- `container_name` — fixed name per service (`configserver-ms`, etc.) rather than
+  Compose's default `<project>-<service>-<n>`. Convenient for a single-host setup, but it means
+  you can't run two copies of this stack (or `--scale`) on the same Docker host at once.
 
 ```yaml
     healthcheck:
@@ -148,46 +158,64 @@ create that schema on first boot. All three extend `microservice-db-config` from
       timeout: 5s
       retries: 10
       start_period: 5s
-```
-Opens a raw TCP connection to the container's own port `8071` (via `/dev/tcp`, since the base
-image has no `curl`/`wget`), sends a bare HTTP GET for Spring Boot Actuator's readiness probe,
-and checks the response contains `"status":"UP"`. 5s start-period grace, checked every 10s, 10
-retries before unhealthy.
-
-```yaml
     extends:
       file: common-config.yml
       service: microservice-base-config
 ```
-Network, restart policy, memory limit — but **not** `microservice-configserver-config`, since
-`configserver` doesn't consume config or a database of its own.
+Opens a raw TCP connection to the container's own port `8071` (via `/dev/tcp`, since the base
+image has no `curl`/`wget`), sends a bare HTTP GET for Spring Boot Actuator's readiness probe,
+and checks the response contains `"status":"UP"`. 5s start-period grace, checked every 10s, 10
+retries before unhealthy. `extends` pulls in network, restart policy, and memory limit from
+`common-config.yml` — but **not** `microservice-configserver-config`, since `configserver`
+doesn't consume config from itself.
 
 ```yaml
-  accounts:
-    image: "rahulmore1113/accounts:${IMAGE_TAG:-s7}"
-    container_name: accounts-ms
+  eurekaserver:
+    image: "rahulmore1113/eurekaserver:${IMAGE_TAG:-s8}"
+    container_name: eurekaserver-ms
     ports:
-      - "8080:8080"
-    environment:
-      SPRING_DATASOURCE_URL: "jdbc:mysql://accountsdb:3306/accountsdb"
+      - "8070:8070"
     depends_on:
       configserver:
         condition: service_healthy
-      accountsdb:
-        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8070 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
     extends:
       file: common-config.yml
       service: microservice-configserver-config
 ```
-Same shape repeats for `accounts` (port `8080`, backed by `accountsdb`), `loans` (port `8090`,
-backed by `loansdb`), and `cards` (port `9000`, backed by `cardsdb`): versioned image, fixed
-container name, host port mapping, a `SPRING_DATASOURCE_URL` pointing at its own database
-container over the internal network, `depends_on` both `configserver` and its database with
-`condition: service_healthy` (Compose won't start the service until both report healthy, not just
-"container started"), and `extends: microservice-configserver-config` for network / restart /
-memory / Spring profile / config-import / datasource credentials. None of these three declares
-its own `healthcheck`, even though they expose the same Actuator endpoint `configserver` does —
-see [Notes](#notes).
+The Eureka naming server that `accounts`, `loans`, and `cards` register with and use for
+service discovery. Same healthcheck shape as `configserver`, just against its own port `8070`.
+`depends_on: configserver: condition: service_healthy` means Compose won't start `eurekaserver`
+until `configserver` is confirmed healthy. `extends: microservice-configserver-config` gives it
+network, restart, memory limit, and Config Server import/profile — but not
+`microservice-eureka-config`, since `eurekaserver` doesn't register with itself.
+
+```yaml
+  accounts:
+    image: "rahulmore1113/accounts:${IMAGE_TAG:-s8}"
+    container_name: accounts-ms
+    ports:
+      - "8080:8080"
+    depends_on:
+      configserver:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
+    extends:
+      file: common-config.yml
+      service: microservice-eureka-config
+```
+Same shape repeats for `accounts` (port `8080`), `loans` (port `8090`), and `cards` (port
+`9000`): versioned image, fixed container name, host port mapping, wait for both `configserver`
+and `eurekaserver` to be healthy before starting, and extend `microservice-eureka-config` for
+network / restart / memory / Config Server import / active profile / Eureka registry URL. None
+of these three currently declare their own `healthcheck`, even though they expose the same
+Actuator endpoint `configserver` and `eurekaserver` do — see [Notes](#notes).
 
 ```yaml
 networks:
@@ -195,26 +223,24 @@ networks:
     driver: bridge
 ```
 The single bridge network every service joins via `network-deploy-service`, giving them
-DNS-based service discovery (`accountsdb`, `configserver`, etc.) isolated from other Compose
+DNS-based service discovery (`configserver`, `eurekaserver`, etc.) isolated from other Compose
 projects on the same host.
 
 ## Environment files
 
-Each env file supplies the same three variables; only the values differ.
+Each env file supplies the same two variables; only the values differ.
 
-| Variable         | `.env` (local) | `qa.env`         | `prod.env`         |
-|-------------------|-----------------|-------------------|---------------------|
-| `IMAGE_TAG`       | `s7`            | pin a tested tag  | pin a tested tag    |
-| `SPRING_PROFILE`  | `default`       | `qa`              | `prod`              |
-| `DB_PASSWORD`     | `root`          | real qa password  | real prod password  |
-
-`DB_PASSWORD` sets both `MYSQL_ROOT_PASSWORD` on each database container and
-`SPRING_DATASOURCE_PASSWORD` on each Spring service, so app and database always agree.
+| Variable         | `.env` (local) | `qa.env` | `prod.env` |
+|------------------|----------------|----------|------------|
+| `IMAGE_TAG`      | `s8`           | pin a tested tag | pin a tested tag |
+| `SPRING_PROFILE` | `default`      | `qa`     | `prod`     |
 
 `.env` is loaded automatically by `docker compose` whenever you run it from this directory, so
-local/dev needs no extra flags. `qa.env` and `prod.env` must be passed explicitly with
-`--env-file`; fill in real credentials before using them, and prefer sourcing those values from
-a secrets manager / CI variable store rather than keeping a real `prod.env` on disk long-term.
+local/dev needs no extra flags. `qa.env` and `prod.env` are checked in as templates — currently
+neither variable is sensitive, but the in-file comments call for copying them and gitignoring the
+copy once real values (credentials, hostnames, etc.) are added in later sections, and for
+preferring a secrets manager / CI variable store over keeping a real `prod.env` on disk
+long-term.
 
 ## Commands
 

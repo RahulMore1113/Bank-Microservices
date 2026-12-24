@@ -10,6 +10,12 @@ spring:
   config:
     import:
       - optional:configserver:http://localhost:8071/
+  http:
+    serviceclient:
+      loans:
+        base-url: lb://loans
+      cards:
+        base-url: lb://cards
   rabbitmq:
     host: localhost
     port: 5672
@@ -30,22 +36,34 @@ spring:
     init:
       mode: always
 
+eureka:
+  instance:
+    preferIpAddress: true
+  client:
+    fetchRegistry: true
+    registerWithEureka: true
+    serviceUrl:
+      defaultZone: http://localhost:8070/eureka/
+
 management:
   endpoints:
     web:
       exposure:
         include:
           - "*"
-  health:
-    readinessstate:
-      enabled: true
-    livenessstate:
-      enabled: true
   endpoint:
-    health:
-      probes:
-        enabled: true
+    shutdown:
+      access: unrestricted
+  info:
+    env:
+      enabled: true
 
 logging:
   pattern:
     console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
+
+info:
+  app:
+    name: accounts
+    description: "Eazy Bank Accounts Application"
+    version: "1.0.0"

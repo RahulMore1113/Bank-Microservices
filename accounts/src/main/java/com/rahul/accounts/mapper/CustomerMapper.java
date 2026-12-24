@@ -1,5 +1,6 @@
 package com.rahul.accounts.mapper;
 
+import com.rahul.accounts.dto.CustomerDetailsDto;
 import com.rahul.accounts.dto.CustomerDto;
 import com.rahul.accounts.entity.Customer;
 
@@ -22,6 +23,16 @@ public class CustomerMapper {
         customer.setMobileNumber(customerDto.getMobileNumber());
 
         return customer;
+
+    }
+
+    public static CustomerDetailsDto mapToCustomerDetailsDto(Customer customer, CustomerDetailsDto customerDetailsDto) {
+
+        customerDetailsDto.setName(customer.getName());
+        customerDetailsDto.setEmail(customer.getEmail());
+        customerDetailsDto.setMobileNumber(customer.getMobileNumber());
+
+        return customerDetailsDto;
 
     }
 
