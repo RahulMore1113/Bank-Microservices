@@ -31,7 +31,7 @@ public class CustomersServiceImpl implements ICustomersService {
 
     @Override
     @Transactional(readOnly = true)
-    public CustomerDetailsDto fetchCustomerDetails(String mobileNumber) {
+    public CustomerDetailsDto fetchCustomerDetails(String mobileNumber, String correlationId) {
 
         Customer customer = customerRepo.findByMobileNumber(mobileNumber)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer", "mobileNumber", mobileNumber));
@@ -42,10 +42,10 @@ public class CustomersServiceImpl implements ICustomersService {
         CustomerDetailsDto customerDetailsDto = CustomerMapper.mapToCustomerDetailsDto(customer, new CustomerDetailsDto());
         customerDetailsDto.setAccountsDto(AccountsMapper.mapToAccountsDto(account, new AccountsDto()));
 
-        ResponseEntity<LoansDto> loansResponse = loansClient.fetchLoanDetails(mobileNumber);
+        ResponseEntity<LoansDto> loansResponse = loansClient.fetchLoanDetails(correlationId, mobileNumber);
         customerDetailsDto.setLoansDto(loansResponse.getBody());
 
-        ResponseEntity<CardsDto> cardsResponse = cardsClient.fetchCardDetails(mobileNumber);
+        ResponseEntity<CardsDto> cardsResponse = cardsClient.fetchCardDetails(correlationId, mobileNumber);
         customerDetailsDto.setCardsDto(cardsResponse.getBody());
 
         return customerDetailsDto;

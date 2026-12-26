@@ -15,7 +15,7 @@ services:
       service: microservice-db-config
 
   loansdb:
-    container_name: loanssdb
+    container_name: loansdb
     ports:
       - "3307:3306"
     volumes:
@@ -64,7 +64,7 @@ services:
       service: network-deploy-service
 
   configserver:
-    image: rahulmore1113/configserver:${IMAGE_TAG:-s8}
+    image: rahulmore1113/configserver:${IMAGE_TAG:-s9}
     container_name: configserver-ms
     ports:
       - 8071:8071
@@ -82,7 +82,7 @@ services:
       service: microservice-base-config
 
   eurekaserver:
-    image: rahulmore1113/eurekaserver:${IMAGE_TAG:-s8}
+    image: rahulmore1113/eurekaserver:${IMAGE_TAG:-s9}
     container_name: eurekaserver-ms
     ports:
       - 8070:8070
@@ -100,10 +100,16 @@ services:
       service: microservice-configserver-config
 
   accounts:
-    image: rahulmore1113/accounts:${IMAGE_TAG:-s8}
+    image: rahulmore1113/accounts:${IMAGE_TAG:-s9}
     container_name: accounts-ms
     ports:
       - 8080:8080
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
     environment:
       SPRING_DATASOURCE_URL: "jdbc:mysql://accountsdb:3306/accountsdb"
     depends_on:
@@ -118,10 +124,16 @@ services:
       service: microservice-eureka-config
 
   loans:
-    image: rahulmore1113/loans:${IMAGE_TAG:-s8}
+    image: rahulmore1113/loans:${IMAGE_TAG:-s9}
     container_name: loans-ms
     ports:
       - 8090:8090
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8090 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
     environment:
       SPRING_DATASOURCE_URL: "jdbc:mysql://loansdb:3306/loansdb"
     depends_on:
@@ -136,10 +148,16 @@ services:
       service: microservice-eureka-config
 
   cards:
-    image: rahulmore1113/cards:${IMAGE_TAG:-s8}
+    image: rahulmore1113/cards:${IMAGE_TAG:-s9}
     container_name: cards-ms
     ports:
       - 9000:9000
+    healthcheck:
+      test: [ "CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
     environment:
       SPRING_DATASOURCE_URL: "jdbc:mysql://cardsdb:3306/cardsdb"
     depends_on:
@@ -148,6 +166,22 @@ services:
       cardsdb:
         condition: service_healthy
       eurekaserver:
+        condition: service_healthy
+    extends:
+      file: common-config.yaml
+      service: microservice-eureka-config
+
+  gatewayserver:
+    image: rahulmore1113/gatewayserver:${IMAGE_TAG:-s9}
+    container_name: gatewayserver-ms
+    ports:
+      - 8072:8072
+    depends_on:
+      accounts:
+        condition: service_healthy
+      loans:
+        condition: service_healthy
+      cards:
         condition: service_healthy
     extends:
       file: common-config.yaml

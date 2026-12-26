@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: gatewayserver
+  config:
+    import:
+      - optional:configserver:http://localhost:8071/
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: false
+              lower-case-service-id: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - "*"
+  endpoint:
+    gateway:
+      access: unrestricted
+  info:
+    env:
+      enabled: true
+
+logging:
+  pattern:
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
+  level:
+    com:
+      rahul:
+        gatewayserver: DEBUG
+
+info:
+  app:
+    name: gatewayserver
+    description: "Eazy Bank Gateway Server Application"
+    version: "1.0.0"

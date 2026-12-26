@@ -180,7 +180,7 @@
                 <version>3.5.4</version>
                 <configuration>
                     <to>
-                        <image>rahulmore1113/${project.artifactId}:s8</image>
+                        <image>rahulmore1113/${project.artifactId}:s9</image>
                     </to>
                 </configuration>
             </plugin>
