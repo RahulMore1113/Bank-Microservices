@@ -15,13 +15,13 @@ import com.rahul.accounts.repo.CustomerRepo;
 import com.rahul.accounts.service.ICustomersService;
 import com.rahul.accounts.service.client.CardsClient;
 import com.rahul.accounts.service.client.LoansClient;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class CustomersServiceImpl implements ICustomersService {
 
     private final AccountsRepo accountsRepo;
@@ -43,12 +43,21 @@ public class CustomersServiceImpl implements ICustomersService {
         customerDetailsDto.setAccountsDto(AccountsMapper.mapToAccountsDto(account, new AccountsDto()));
 
         ResponseEntity<LoansDto> loansResponse = loansClient.fetchLoanDetails(correlationId, mobileNumber);
-        customerDetailsDto.setLoansDto(loansResponse.getBody());
 
         ResponseEntity<CardsDto> cardsResponse = cardsClient.fetchCardDetails(correlationId, mobileNumber);
-        customerDetailsDto.setCardsDto(cardsResponse.getBody());
+
+        customerDetailsDto.setLoansDto(getSuccessfulResponseBody(loansResponse));
+        customerDetailsDto.setCardsDto(getSuccessfulResponseBody(cardsResponse));
 
         return customerDetailsDto;
+
+    }
+
+    private <T> T getSuccessfulResponseBody(ResponseEntity<T> response) {
+
+        return response != null && response.getStatusCode().is2xxSuccessful()
+                ? response.getBody()
+                : null;
 
     }
 

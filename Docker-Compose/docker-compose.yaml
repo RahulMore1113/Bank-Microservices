@@ -38,6 +38,21 @@ services:
       file: common-config.yaml
       service: microservice-db-config
 
+  redis:
+    image: redis:latest
+    container_name: shop-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli ping | grep PONG" ]
+      timeout: 10s
+      retries: 10
+    extends:
+      file: common-config.yaml
+      service: network-deploy-service
+
   rabbit:
     image: rabbitmq:4-management
     container_name: rabbitmq
@@ -64,7 +79,7 @@ services:
       service: network-deploy-service
 
   configserver:
-    image: rahulmore1113/configserver:${IMAGE_TAG:-s9}
+    image: rahulmore1113/configserver:${IMAGE_TAG:-s10}
     container_name: configserver-ms
     ports:
       - 8071:8071
@@ -82,7 +97,7 @@ services:
       service: microservice-base-config
 
   eurekaserver:
-    image: rahulmore1113/eurekaserver:${IMAGE_TAG:-s9}
+    image: rahulmore1113/eurekaserver:${IMAGE_TAG:-s10}
     container_name: eurekaserver-ms
     ports:
       - 8070:8070
@@ -100,7 +115,7 @@ services:
       service: microservice-configserver-config
 
   accounts:
-    image: rahulmore1113/accounts:${IMAGE_TAG:-s9}
+    image: rahulmore1113/accounts:${IMAGE_TAG:-s10}
     container_name: accounts-ms
     ports:
       - 8080:8080
@@ -124,7 +139,7 @@ services:
       service: microservice-eureka-config
 
   loans:
-    image: rahulmore1113/loans:${IMAGE_TAG:-s9}
+    image: rahulmore1113/loans:${IMAGE_TAG:-s10}
     container_name: loans-ms
     ports:
       - 8090:8090
@@ -148,7 +163,7 @@ services:
       service: microservice-eureka-config
 
   cards:
-    image: rahulmore1113/cards:${IMAGE_TAG:-s9}
+    image: rahulmore1113/cards:${IMAGE_TAG:-s10}
     container_name: cards-ms
     ports:
       - 9000:9000
@@ -172,7 +187,7 @@ services:
       service: microservice-eureka-config
 
   gatewayserver:
-    image: rahulmore1113/gatewayserver:${IMAGE_TAG:-s9}
+    image: rahulmore1113/gatewayserver:${IMAGE_TAG:-s10}
     container_name: gatewayserver-ms
     ports:
       - 8072:8072
@@ -183,6 +198,13 @@ services:
         condition: service_healthy
       cards:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATA_REDIS_CONNECT-TIMEOUT: 2s
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_TIMEOUT: 1s
     extends:
       file: common-config.yaml
       service: microservice-eureka-config
@@ -196,3 +218,4 @@ volumes:
   loans-data:
   cards-data:
   rabbitmq-data:
+  redis_data:

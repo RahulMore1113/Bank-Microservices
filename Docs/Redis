@@ -1,0 +1,17 @@
+
+For RateLimiter in Resilience
+
+Add below dependency in gatewayserver microservice
+        <dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-redis-reactive</artifactId>
+		</dependency>
+
+1. Docker Image
+    docker run -d --name eazy-redis -p 6379:6379 redis:latest
+2. Use Hey for sending data for test
+    https://github.com/rakyll/hey
+3. Download for windows and save the same downloaded file with hey.exe name with .exe extension name
+    "D:\Java Projects\Hey\hey.exe"
+4. Open CMD with saved location of file and Generate traffic using hey and test below command and send to microservices
+    D:\Java Projects\Hey> hey -n 10 -c 2 http://localhost:8072/eazybank/cards/api/config-info/contact-info

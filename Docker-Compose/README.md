@@ -138,13 +138,32 @@ create that schema on first boot. All three extend `microservice-db-config` from
 [Notes](#notes) for two rough edges in this block.
 
 ```yaml
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli ping | grep PONG" ]
+      timeout: 10s
+      retries: 10
+    extends:
+      file: common-config.yml
+      service: network-deploy-service
+```
+The cache `gatewayserver` uses (for its rate limiter). Untagged upstream `redis` image, exposed
+on the host at `6379` mainly for local inspection. Healthcheck shells out to `redis-cli ping` and
+checks for `PONG`. Note it extends `network-deploy-service` directly rather than
+`microservice-base-config` — it joins the `eazybank` network but does **not** get the
+`unless-stopped` restart policy or the 700m memory limit applied to the Spring Boot services.
+
+```yaml
   configserver:
-    image: "rahulmore1113/configserver:${IMAGE_TAG:-s9}"
+    image: "rahulmore1113/configserver:${IMAGE_TAG:-s10}"
     container_name: configserver-ms
     ports:
       - "8071:8071"
 ```
-- `${IMAGE_TAG:-s9}` — image tag comes from the env file, defaulting to `s9` if unset. This is
+- `${IMAGE_TAG:-s10}` — image tag comes from the env file, defaulting to `s10` if unset. This is
   what lets qa/prod pin a specific, validated build instead of always tracking whatever tag
   moves in local dev.
 - `container_name` — fixed name per service (`configserver-ms`, etc.) rather than
@@ -174,7 +193,7 @@ since `configserver` doesn't consume config from itself.
 
 ```yaml
   eurekaserver:
-    image: "rahulmore1113/eurekaserver:${IMAGE_TAG:-s9}"
+    image: "rahulmore1113/eurekaserver:${IMAGE_TAG:-s10}"
     container_name: eurekaserver-ms
     ports:
       - "8070:8070"
@@ -199,7 +218,7 @@ its own registry.
 
 ```yaml
   accounts:
-    image: "rahulmore1113/accounts:${IMAGE_TAG:-s9}"
+    image: "rahulmore1113/accounts:${IMAGE_TAG:-s10}"
     container_name: accounts-ms
     ports:
         - "8080:8080"
@@ -226,7 +245,7 @@ Eureka registry URL.
 
 ```yaml
   gatewayserver:
-    image: "rahulmore1113/gatewayserver:${IMAGE_TAG:-s9}"
+    image: "rahulmore1113/gatewayserver:${IMAGE_TAG:-s10}"
     container_name: gatewayserver-ms
     ports:
       - "8072:8072"
@@ -237,14 +256,23 @@ Eureka registry URL.
         condition: service_healthy
       cards:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATA_REDIS_CONNECT-TIMEOUT: 2s
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_TIMEOUT: 1s
     extends:
       file: common-config.yml
       service: microservice-eureka-config
 ```
 The API gateway and single entry point into the stack (port `8072`). Waits for all three
-downstream services (`accounts`, `loans`, `cards`) to report healthy before starting, and extends
-`microservice-eureka-config` so it can route to them by discovering their instances through
-Eureka rather than hardcoded hostnames. Declares no healthcheck of its own.
+downstream services (`accounts`, `loans`, `cards`) plus `redis` to report healthy before
+starting, and extends `microservice-eureka-config` so it can route to the downstream services by
+discovering their instances through Eureka rather than hardcoded hostnames. The `SPRING_DATA_REDIS_*`
+variables point its rate limiter at the `redis` service on the internal network. Declares no
+healthcheck of its own.
 
 ```yaml
 networks:
@@ -261,7 +289,7 @@ Each env file supplies the same two variables; only the values differ.
 
 | Variable         | `.env` (local) | `qa.env`         | `prod.env`         |
 |-------------------|-----------------|-------------------|---------------------|
-| `IMAGE_TAG`      | `s9`            | pin a tested tag  | pin a tested tag    |
+| `IMAGE_TAG`      | `s10`            | pin a tested tag  | pin a tested tag    |
 | `SPRING_PROFILE` | `default`       | `qa`              | `prod`              |
 
 `.env` is loaded automatically by `docker compose` whenever you run it from this directory, so

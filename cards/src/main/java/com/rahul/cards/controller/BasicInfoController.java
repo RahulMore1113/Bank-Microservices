@@ -2,11 +2,13 @@ package com.rahul.cards.controller;
 
 import com.rahul.cards.dto.CardsContactInfoDto;
 import com.rahul.cards.dto.ErrorResponseDto;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/config-info")
+@Slf4j
 public class BasicInfoController {
 
     private final Environment environment;  // Read the Configuration using environment interface
@@ -42,10 +45,23 @@ public class BasicInfoController {
                     content = @Content(schema = @Schema(implementation = ErrorResponseDto.class))
             )
     })
+    @Bulkhead(name = "getBuildInfo", fallbackMethod = "getBuildInfoFallback")
     @GetMapping("/build-info")
-    public ResponseEntity<String> getBuildInfo() {
+    public ResponseEntity<String> getBuildInfo() throws InterruptedException {
+
+        log.debug("getBuildInfo() method Invoked");
+
+        Thread.sleep(6000);
 
         return ResponseEntity.ok(buildVersion);
+
+    }
+
+    public ResponseEntity<String> getBuildInfoFallback(Throwable throwable) {
+
+        log.debug("getBuildInfoFallback() method Invoked");
+
+        return ResponseEntity.ok("GetBuildInfo API Fallback - Too many concurrent requests, please try again later!!!");
 
     }
 

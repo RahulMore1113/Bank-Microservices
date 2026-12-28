@@ -127,6 +127,10 @@
             <artifactId>spring-boot-starter-restclient-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
@@ -194,7 +198,7 @@
                 <version>3.5.4</version>
                 <configuration>
                     <to>
-                        <image>rahulmore1113/${project.artifactId}:s9</image>
+                        <image>rahulmore1113/${project.artifactId}:s10</image>
                     </to>
                 </configuration>
             </plugin>

@@ -113,6 +113,17 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
         </dependency>
+
+        <!--        Below two dependencies are for bulkhead pattern because spring boot does not have by default-->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-circuitbreaker-resilience4j</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-bulkhead</artifactId>
+            <version>2.4.0</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -180,7 +191,7 @@
                 <version>3.5.4</version>
                 <configuration>
                     <to>
-                        <image>rahulmore1113/${project.artifactId}:s9</image>
+                        <image>rahulmore1113/${project.artifactId}:s10</image>
                     </to>
                 </configuration>
             </plugin>
