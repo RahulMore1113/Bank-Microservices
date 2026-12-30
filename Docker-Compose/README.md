@@ -158,12 +158,12 @@ checks for `PONG`. Note it extends `network-deploy-service` directly rather than
 
 ```yaml
   configserver:
-    image: "rahulmore1113/configserver:${IMAGE_TAG:-s10}"
+    image: "rahulmore1113/configserver:${IMAGE_TAG:-s11}"
     container_name: configserver-ms
     ports:
       - "8071:8071"
 ```
-- `${IMAGE_TAG:-s10}` — image tag comes from the env file, defaulting to `s10` if unset. This is
+- `${IMAGE_TAG:-s11}` — image tag comes from the env file, defaulting to `s11` if unset. This is
   what lets qa/prod pin a specific, validated build instead of always tracking whatever tag
   moves in local dev.
 - `container_name` — fixed name per service (`configserver-ms`, etc.) rather than
@@ -193,7 +193,7 @@ since `configserver` doesn't consume config from itself.
 
 ```yaml
   eurekaserver:
-    image: "rahulmore1113/eurekaserver:${IMAGE_TAG:-s10}"
+    image: "rahulmore1113/eurekaserver:${IMAGE_TAG:-s11}"
     container_name: eurekaserver-ms
     ports:
       - "8070:8070"
@@ -218,7 +218,7 @@ its own registry.
 
 ```yaml
   accounts:
-    image: "rahulmore1113/accounts:${IMAGE_TAG:-s10}"
+    image: "rahulmore1113/accounts:${IMAGE_TAG:-s11}"
     container_name: accounts-ms
     ports:
         - "8080:8080"
@@ -245,7 +245,7 @@ Eureka registry URL.
 
 ```yaml
   gatewayserver:
-    image: "rahulmore1113/gatewayserver:${IMAGE_TAG:-s10}"
+    image: "rahulmore1113/gatewayserver:${IMAGE_TAG:-s11}"
     container_name: gatewayserver-ms
     ports:
       - "8072:8072"
@@ -289,7 +289,7 @@ Each env file supplies the same two variables; only the values differ.
 
 | Variable         | `.env` (local) | `qa.env`         | `prod.env`         |
 |-------------------|-----------------|-------------------|---------------------|
-| `IMAGE_TAG`      | `s10`            | pin a tested tag  | pin a tested tag    |
+| `IMAGE_TAG`      | `s11`            | pin a tested tag  | pin a tested tag    |
 | `SPRING_PROFILE` | `default`       | `qa`              | `prod`              |
 
 `.env` is loaded automatically by `docker compose` whenever you run it from this directory, so

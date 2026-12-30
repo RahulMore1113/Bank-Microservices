@@ -1,0 +1,14 @@
+--------------------------------------------------------------------
+All in one image
+L - Loki
+G - Grafana
+T - Tempo
+M - Mimir (Mimir - bunch of library, Grafana - Single library)
+--------------------------------------------------------------------
+
+We use one single for now but in real production DevOps team will handle to create every thing one and one for each and every image setup and all
+--------------------------------------------------------------------
+
+Docker cmd
+    docker run -d -p 3000:3000 -p 4317:4317 -p 4318:4318 grafana/otel-lgtm
+--------------------------------------------------------------------

@@ -57,13 +57,27 @@ public class CardsController {
                                                   @Pattern(regexp = "[0-9]{10}", message = "Mobile number must be 10 digits")
                                                   String mobileNumber) {
 
-        cardsService.createCard(mobileNumber);
+        long startTime = System.nanoTime();
 
-        return response(
-                HttpStatus.CREATED,
-                CardsConstants.STATUS_201,
-                CardsConstants.MESSAGE_201
-        );
+        log.info("Received request to create card");
+
+        try {
+            cardsService.createCard(mobileNumber);
+
+            log.info("Card creation completed successfully. durationMs={}", getDurationMs(startTime));
+
+            return response(
+                    HttpStatus.CREATED,
+                    CardsConstants.STATUS_201,
+                    CardsConstants.MESSAGE_201
+
+            );
+
+        } catch (RuntimeException ex) {
+            log.error("Card creation failed. durationMs={}",
+                    getDurationMs(startTime), ex);
+            throw ex;
+        }
 
     }
 
@@ -85,15 +99,29 @@ public class CardsController {
             )
     })
     @GetMapping("/fetch")
-    public ResponseEntity<CardsDto> fetchCardDetails(@RequestHeader("eazybank-correlation-id")
-                                                     String correlationId,
-                                                     @RequestParam
+    public ResponseEntity<CardsDto> fetchCardDetails(@RequestParam
                                                      @Pattern(regexp = "[0-9]{10}", message = "Mobile number must be 10 digits")
                                                      String mobileNumber) {
 
-        log.debug("eazybank-correlation-id found: {}", correlationId);
+        long startTime = System.nanoTime();
 
-        return ResponseEntity.ok(cardsService.fetchCard(mobileNumber));
+        log.info("Received request to fetch card details");
+
+        try {
+            CardsDto cardsDto = cardsService.fetchCard(mobileNumber);
+
+            log.info("Card details fetched successfully. durationMs={}",
+                    getDurationMs(startTime));
+
+            log.debug("Card details fetch operation completed");
+
+            return ResponseEntity.ok(cardsDto);
+
+        } catch (RuntimeException ex) {
+            log.error("Failed to fetch card details. durationMs={}",
+                    getDurationMs(startTime), ex);
+            throw ex;
+        }
 
     }
 
@@ -122,23 +150,41 @@ public class CardsController {
             )
     })
     @PutMapping("/update")
-    public ResponseEntity<ResponseDto> updateCardDetails(@Valid
-                                                         @RequestBody
-                                                         CardsDto cardsDto) {
+    public ResponseEntity<ResponseDto> updateCardDetails(@Valid @RequestBody CardsDto cardsDto) {
 
-        boolean isUpdated = cardsService.updateCard(cardsDto);
+        long startTime = System.nanoTime();
 
-        return isUpdated
-                ? response(
-                HttpStatus.OK,
-                CardsConstants.STATUS_200,
-                CardsConstants.MESSAGE_200
-        )
-                : response(
-                HttpStatus.EXPECTATION_FAILED,
-                CardsConstants.STATUS_417,
-                CardsConstants.MESSAGE_417_UPDATE
-        );
+        log.info("Received request to update card details");
+
+        try {
+            boolean isUpdated = cardsService.updateCard(cardsDto);
+
+            if (isUpdated) {
+                log.info("Card details updated successfully. durationMs={}", getDurationMs(startTime));
+
+                return response(
+                        HttpStatus.OK,
+                        CardsConstants.STATUS_200,
+                        CardsConstants.MESSAGE_200
+                );
+
+            }
+
+            log.warn("Card details update was not successful. durationMs={}", getDurationMs(startTime));
+
+            return response(
+                    HttpStatus.EXPECTATION_FAILED,
+                    CardsConstants.STATUS_417,
+                    CardsConstants.MESSAGE_417_UPDATE
+
+            );
+
+        } catch (RuntimeException ex) {
+
+            log.error("Card details update failed. durationMs={}", getDurationMs(startTime), ex);
+            throw ex;
+
+        }
 
     }
 
@@ -171,30 +217,53 @@ public class CardsController {
                                                          @Pattern(regexp = "[0-9]{10}", message = "Mobile number must be 10 digits")
                                                          String mobileNumber) {
 
-        boolean isDeleted = cardsService.deleteCard(mobileNumber);
+        long startTime = System.nanoTime();
 
-        return isDeleted
-                ? response(
-                HttpStatus.OK,
-                CardsConstants.STATUS_200,
-                CardsConstants.MESSAGE_200
-        )
-                : response(
-                HttpStatus.EXPECTATION_FAILED,
-                CardsConstants.STATUS_417,
-                CardsConstants.MESSAGE_417_DELETE
-        );
+        log.info("Received request to delete card details");
+
+        try {
+            boolean isDeleted = cardsService.deleteCard(mobileNumber);
+
+            if (isDeleted) {
+                log.info("Card details deleted successfully. durationMs={}",
+                        getDurationMs(startTime));
+
+                return response(
+                        HttpStatus.OK,
+                        CardsConstants.STATUS_200,
+                        CardsConstants.MESSAGE_200
+                );
+
+            }
+
+            log.warn("Card details deletion was not successful. durationMs={}", getDurationMs(startTime));
+
+            return response(
+                    HttpStatus.EXPECTATION_FAILED,
+                    CardsConstants.STATUS_417,
+                    CardsConstants.MESSAGE_417_DELETE
+
+            );
+
+        } catch (RuntimeException ex) {
+            log.error("Card details deletion failed. durationMs={}", getDurationMs(startTime), ex);
+            throw ex;
+        }
 
     }
 
-    private ResponseEntity<ResponseDto> response(HttpStatus status,
-                                                 String code,
-                                                 String message) {
+    private ResponseEntity<ResponseDto> response(HttpStatus status, String code, String message) {
+
+        log.debug("Preparing API response. status={}, code={}", status, code);
 
         return ResponseEntity
                 .status(status)
                 .body(new ResponseDto(code, message));
 
+    }
+
+    private long getDurationMs(long startTime) {
+        return (System.nanoTime() - startTime) / 1_000_000;
     }
 
 }

@@ -38,6 +38,19 @@ services:
       file: common-config.yaml
       service: microservice-db-config
 
+  grafana-lgtm:
+    image: 'grafana/otel-lgtm'
+    container_name: grafana-lgtm-ms
+    ports:
+      - '3000:3000'
+      - '4317:4317'
+      - '4318:4318'
+    volumes:
+      - grafana-lgtm-data:/data
+    extends:
+      file: common-config.yaml
+      service: network-deploy-service
+
   redis:
     image: redis:latest
     container_name: shop-redis
@@ -79,7 +92,7 @@ services:
       service: network-deploy-service
 
   configserver:
-    image: rahulmore1113/configserver:${IMAGE_TAG:-s10}
+    image: rahulmore1113/configserver:${IMAGE_TAG:-s11}
     container_name: configserver-ms
     ports:
       - 8071:8071
@@ -97,7 +110,7 @@ services:
       service: microservice-base-config
 
   eurekaserver:
-    image: rahulmore1113/eurekaserver:${IMAGE_TAG:-s10}
+    image: rahulmore1113/eurekaserver:${IMAGE_TAG:-s11}
     container_name: eurekaserver-ms
     ports:
       - 8070:8070
@@ -115,7 +128,7 @@ services:
       service: microservice-configserver-config
 
   accounts:
-    image: rahulmore1113/accounts:${IMAGE_TAG:-s10}
+    image: rahulmore1113/accounts:${IMAGE_TAG:-s11}
     container_name: accounts-ms
     ports:
       - 8080:8080
@@ -139,7 +152,7 @@ services:
       service: microservice-eureka-config
 
   loans:
-    image: rahulmore1113/loans:${IMAGE_TAG:-s10}
+    image: rahulmore1113/loans:${IMAGE_TAG:-s11}
     container_name: loans-ms
     ports:
       - 8090:8090
@@ -163,7 +176,7 @@ services:
       service: microservice-eureka-config
 
   cards:
-    image: rahulmore1113/cards:${IMAGE_TAG:-s10}
+    image: rahulmore1113/cards:${IMAGE_TAG:-s11}
     container_name: cards-ms
     ports:
       - 9000:9000
@@ -187,7 +200,7 @@ services:
       service: microservice-eureka-config
 
   gatewayserver:
-    image: rahulmore1113/gatewayserver:${IMAGE_TAG:-s10}
+    image: rahulmore1113/gatewayserver:${IMAGE_TAG:-s11}
     container_name: gatewayserver-ms
     ports:
       - 8072:8072
@@ -219,3 +232,4 @@ volumes:
   cards-data:
   rabbitmq-data:
   redis_data:
+  grafana-lgtm-data:

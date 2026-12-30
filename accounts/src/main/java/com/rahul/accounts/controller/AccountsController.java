@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(path = "/api", produces = MediaType.APPLICATION_JSON_VALUE)
 @AllArgsConstructor
 @Validated
+@Slf4j
 public class AccountsController {
 
     private final IAccountsService accountsService;
@@ -46,17 +48,40 @@ public class AccountsController {
             )
     })
     @PostMapping("/create")
-    public ResponseEntity<ResponseDto> createAccount(@Valid
-                                                     @RequestBody
-                                                     CustomerDto customerDto) {
+    public ResponseEntity<ResponseDto> createAccount(@Valid @RequestBody CustomerDto customerDto) {
 
-        accountsService.createAccount(customerDto);
+        long startTime = System.currentTimeMillis();
 
-        return response(
-                HttpStatus.CREATED,
-                AccountsConstants.STATUS_201,
-                AccountsConstants.MESSAGE_201
-        );
+        log.info("Received request to create a new customer account.");
+
+        try {
+            accountsService.createAccount(customerDto);
+
+            log.info(
+                    "Account creation completed successfully. operation={}, status={}, durationMs={}",
+                    "CREATE_ACCOUNT",
+                    HttpStatus.CREATED.value(),
+                    System.currentTimeMillis() - startTime
+            );
+
+            return response(
+                    HttpStatus.CREATED,
+                    AccountsConstants.STATUS_201,
+                    AccountsConstants.MESSAGE_201
+            );
+
+        } catch (RuntimeException ex) {
+
+            log.error(
+                    "Account creation failed. operation={}, durationMs={}",
+                    "CREATE_ACCOUNT",
+                    System.currentTimeMillis() - startTime,
+                    ex
+            );
+
+            throw ex;
+
+        }
 
     }
 
@@ -74,10 +99,40 @@ public class AccountsController {
     })
     @GetMapping("/fetch")
     public ResponseEntity<CustomerDto> fetchAccountDetails(@RequestParam
-                                                           @Pattern(regexp = "[0-9]{10}", message = "Mobile number must be 10 digits")
+                                                           @Pattern(
+                                                                   regexp = "[0-9]{10}",
+                                                                   message = "Mobile number must be 10 digits"
+                                                           )
                                                            String mobileNumber) {
 
-        return ResponseEntity.ok(accountsService.fetchAccount(mobileNumber));
+        long startTime = System.currentTimeMillis();
+
+        log.info("Received request to fetch account details.");
+
+        try {
+            CustomerDto customerDto = accountsService.fetchAccount(mobileNumber);
+
+            log.info(
+                    "Account details fetched successfully. operation={}, status={}, durationMs={}",
+                    "FETCH_ACCOUNT",
+                    HttpStatus.OK.value(),
+                    System.currentTimeMillis() - startTime
+            );
+
+            return ResponseEntity.ok(customerDto);
+
+        } catch (RuntimeException ex) {
+
+            log.error(
+                    "Failed to fetch account details. operation={}, durationMs={}",
+                    "FETCH_ACCOUNT",
+                    System.currentTimeMillis() - startTime,
+                    ex
+            );
+
+            throw ex;
+
+        }
 
     }
 
@@ -99,16 +154,58 @@ public class AccountsController {
             )
     })
     @PutMapping("/update")
-    public ResponseEntity<ResponseDto> updateAccountDetails(@Valid
-                                                            @RequestBody
-                                                            CustomerDto customerDto) {
+    public ResponseEntity<ResponseDto> updateAccountDetails(@Valid @RequestBody CustomerDto customerDto) {
 
-        boolean isUpdated = accountsService.updateAccount(customerDto);
+        long startTime = System.currentTimeMillis();
 
-        return isUpdated
-                ? response(HttpStatus.OK, AccountsConstants.STATUS_200, AccountsConstants.MESSAGE_200)
-                : response(HttpStatus.EXPECTATION_FAILED, AccountsConstants.STATUS_417,
-                AccountsConstants.MESSAGE_417_UPDATE);
+        log.info("Received request to update customer account.");
+
+        try {
+            boolean isUpdated = accountsService.updateAccount(customerDto);
+
+            if (isUpdated) {
+
+                log.info(
+                        "Account updated successfully. operation={}, status={}, durationMs={}",
+                        "UPDATE_ACCOUNT",
+                        HttpStatus.OK.value(),
+                        System.currentTimeMillis() - startTime
+                );
+
+                return response(
+                        HttpStatus.OK,
+                        AccountsConstants.STATUS_200,
+                        AccountsConstants.MESSAGE_200
+                );
+
+            }
+
+            log.warn(
+                    "Account update operation was unsuccessful. operation={}, status={}, durationMs={}",
+                    "UPDATE_ACCOUNT",
+                    HttpStatus.EXPECTATION_FAILED.value(),
+                    System.currentTimeMillis() - startTime
+            );
+
+            return response(
+                    HttpStatus.EXPECTATION_FAILED,
+                    AccountsConstants.STATUS_417,
+                    AccountsConstants.MESSAGE_417_UPDATE
+
+            );
+
+        } catch (RuntimeException ex) {
+
+            log.error(
+                    "Account update failed due to an unexpected exception. operation={}, durationMs={}",
+                    "UPDATE_ACCOUNT",
+                    System.currentTimeMillis() - startTime,
+                    ex
+            );
+
+            throw ex;
+
+        }
 
     }
 
@@ -131,19 +228,72 @@ public class AccountsController {
     })
     @DeleteMapping("/delete")
     public ResponseEntity<ResponseDto> deleteAccountDetails(@RequestParam
-                                                            @Pattern(regexp = "[0-9]{10}", message = "Mobile number must be 10 digits")
+                                                            @Pattern(
+                                                                    regexp = "[0-9]{10}",
+                                                                    message = "Mobile number must be 10 digits"
+                                                            )
                                                             String mobileNumber) {
 
-        boolean isDeleted = accountsService.deleteAccount(mobileNumber);
+        long startTime = System.currentTimeMillis();
 
-        return isDeleted
-                ? response(HttpStatus.OK, AccountsConstants.STATUS_200, AccountsConstants.MESSAGE_200)
-                : response(HttpStatus.EXPECTATION_FAILED, AccountsConstants.STATUS_417,
-                AccountsConstants.MESSAGE_417_DELETE);
+        log.info("Received request to delete customer account.");
+
+        try {
+            boolean isDeleted = accountsService.deleteAccount(mobileNumber);
+
+            if (isDeleted) {
+
+                log.info(
+                        "Account deleted successfully. operation={}, status={}, durationMs={}",
+                        "DELETE_ACCOUNT",
+                        HttpStatus.OK.value(),
+                        System.currentTimeMillis() - startTime
+                );
+
+                return response(
+                        HttpStatus.OK,
+                        AccountsConstants.STATUS_200,
+                        AccountsConstants.MESSAGE_200
+                );
+
+            }
+
+            log.warn(
+                    "Account deletion operation was unsuccessful. operation={}, status={}, durationMs={}",
+                    "DELETE_ACCOUNT",
+                    HttpStatus.EXPECTATION_FAILED.value(),
+                    System.currentTimeMillis() - startTime
+            );
+
+            return response(
+                    HttpStatus.EXPECTATION_FAILED,
+                    AccountsConstants.STATUS_417,
+                    AccountsConstants.MESSAGE_417_DELETE
+
+            );
+
+        } catch (RuntimeException ex) {
+
+            log.error(
+                    "Account deletion failed due to an unexpected exception. operation={}, durationMs={}",
+                    "DELETE_ACCOUNT",
+                    System.currentTimeMillis() - startTime,
+                    ex
+            );
+
+            throw ex;
+
+        }
 
     }
 
     private ResponseEntity<ResponseDto> response(HttpStatus status, String code, String message) {
+
+        log.debug(
+                "Preparing API response. status={}, responseCode={}",
+                status.value(),
+                code
+        );
 
         return ResponseEntity
                 .status(status)

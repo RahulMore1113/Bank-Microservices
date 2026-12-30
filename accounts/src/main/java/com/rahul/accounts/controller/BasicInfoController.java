@@ -1,3 +1,4 @@
+
 package com.rahul.accounts.controller;
 
 import com.rahul.accounts.dto.AccountsContactInfoDto;
@@ -22,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 public class BasicInfoController {
 
-    private final Environment environment;  // Read the Configuration using environment interface
+    private final Environment environment;
 
     private final AccountsContactInfoDto accountsContactInfoDto;
 
@@ -30,8 +31,10 @@ public class BasicInfoController {
     private String buildVersion;
 
     public BasicInfoController(Environment environment, AccountsContactInfoDto accountsContactInfoDto) {
+
         this.environment = environment;
         this.accountsContactInfoDto = accountsContactInfoDto;
+
     }
 
     @Operation(
@@ -50,7 +53,13 @@ public class BasicInfoController {
     @GetMapping("/build-info")
     public ResponseEntity<String> getBuildInfo() {
 
-        log.debug("getBuildInfo() method Invoked");
+        log.debug("Received request to retrieve Accounts Microservice build information.");
+
+        log.info(
+                "Build information retrieved successfully. operation={}, buildVersion={}",
+                "GET_BUILD_INFO",
+                buildVersion
+        );
 
         return ResponseEntity.ok(buildVersion);
 
@@ -58,7 +67,13 @@ public class BasicInfoController {
 
     public ResponseEntity<String> getBuildInfoFallback(Throwable throwable) {
 
-        log.debug("getBuildInfoFallback() method Invoked");
+        log.warn(
+                "Build information fallback triggered. operation={}, fallbackVersion={}, exceptionType={}",
+                "GET_BUILD_INFO",
+                "0.9",
+                throwable.getClass().getSimpleName(),
+                throwable
+        );
 
         return ResponseEntity.ok("0.9");
 
@@ -80,11 +95,27 @@ public class BasicInfoController {
     @GetMapping("/java-version")
     public ResponseEntity<String> getJavaVersion() {
 
-        return ResponseEntity.ok(environment.getProperty("JAVA_HOME"));
+        log.debug("Received request to retrieve Java runtime information.");
+
+        String javaHome = environment.getProperty("JAVA_HOME");
+
+        log.info(
+                "Java runtime information retrieved. operation={}, javaHomeConfigured={}",
+                "GET_JAVA_VERSION",
+                javaHome != null
+        );
+
+        return ResponseEntity.ok(javaHome);
 
     }
 
     public ResponseEntity<String> getJavaVersionFallback(Throwable throwable) {
+
+        log.warn(
+                "Java version rate limiter fallback triggered. operation={}, exceptionType={}",
+                "GET_JAVA_VERSION",
+                throwable.getClass().getSimpleName()
+        );
 
         return ResponseEntity.ok("Java 25");
 
@@ -106,10 +137,16 @@ public class BasicInfoController {
                             schema = @Schema(implementation = ErrorResponseDto.class)
                     )
             )
-    }
-    )
+    })
     @GetMapping("/contact-info")
     public ResponseEntity<AccountsContactInfoDto> getContactInfo() {
+
+        log.debug("Received request to retrieve Accounts Microservice contact information.");
+
+        log.info(
+                "Contact information retrieved successfully. operation={}",
+                "GET_CONTACT_INFO"
+        );
 
         return ResponseEntity.ok(accountsContactInfoDto);
 

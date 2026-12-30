@@ -16,7 +16,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @Tag(
         name = "REST API for Customers in EazyBank",
@@ -49,16 +52,49 @@ public class CustomerController {
             )
     })
     @GetMapping("/fetchCustomerDetails")
-    public ResponseEntity<CustomerDetailsDto> fetchCustomerDetails(@RequestHeader("eazybank-correlation-id")
-                                                                   String correlationId,
-                                                                   @RequestParam
-                                                                   @Pattern(regexp = "[0-9]{10}", message = "Mobile number must be 10 digits")
+    public ResponseEntity<CustomerDetailsDto> fetchCustomerDetails(@RequestParam
+                                                                   @Pattern(
+                                                                           regexp = "[0-9]{10}",
+                                                                           message = "Mobile number must be 10 digits"
+                                                                   )
                                                                    String mobileNumber) {
 
-        log.debug("eazybank-correlation-id found: {}", correlationId);
-        CustomerDetailsDto customerDetailsDto = customersService.fetchCustomerDetails(mobileNumber, correlationId);
+        long startTime = System.nanoTime();
 
-        return ResponseEntity.ok(customersService.fetchCustomerDetails(mobileNumber, correlationId));
+        log.info(
+                "Received request to fetch customer details. operation={}",
+                "FETCH_CUSTOMER_DETAILS"
+        );
+
+        try {
+
+            CustomerDetailsDto customerDetailsDto = customersService.fetchCustomerDetails(mobileNumber);
+
+            long durationMs = (System.nanoTime() - startTime) / 1_000_000;
+
+            log.info(
+                    "Customer details fetched successfully. operation={}, status={}, durationMs={}",
+                    "FETCH_CUSTOMER_DETAILS",
+                    200,
+                    durationMs
+            );
+
+            return ResponseEntity.ok(customerDetailsDto);
+
+        } catch (RuntimeException ex) {
+
+            long durationMs = (System.nanoTime() - startTime) / 1_000_000;
+
+            log.error(
+                    "Failed to fetch customer details. operation={}, durationMs={}",
+                    "FETCH_CUSTOMER_DETAILS",
+                    durationMs,
+                    ex
+            );
+
+            throw ex;
+
+        }
 
     }
 
